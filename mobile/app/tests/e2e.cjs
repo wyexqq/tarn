@@ -260,6 +260,27 @@ function check(name, ok, detail = "") {
   await waitIdle();
   check("Смена провайдера в чате с инструментами", !(await lastAssistant().locator(".err-box").count()), await lastAssistant().textContent().then((t) => t.slice(0, 80)));
 
+  const titleBefore = await page.textContent(".top .ttl");
+  await page.fill(".composer textarea", "Длинный ответ про сборку");
+  await page.click(".composer .send");
+  await page.waitForTimeout(400);
+  await page.click('.top [aria-label="История"]');
+  await page.waitForTimeout(500);
+  await page.locator(".hist-row").nth(1).click();
+  await page.waitForTimeout(2500);
+  await page.click('.top [aria-label="История"]');
+  await page.waitForTimeout(500);
+  await page.locator(".hist-row", { hasText: titleBefore.trim().slice(0, 12) }).first().click();
+  await waitIdle();
+  const longText = await lastAssistant().textContent();
+  check("Ответ дописался, пока был открыт другой чат", longText.includes("Подробности в") && !(await lastAssistant().locator(".err-box").count()), longText.slice(-60));
+  await page.reload();
+  await page.waitForSelector(".hero", { timeout: 10000 });
+  await page.locator(".rise .row").first().click();
+  await page.waitForSelector(".a");
+  await page.waitForTimeout(500);
+  check("Этот ответ сохранился после перезапуска", (await lastAssistant().textContent()).includes("Подробности в"));
+
   await sendText("ошибка");
   await waitIdle();
   await shot("error");

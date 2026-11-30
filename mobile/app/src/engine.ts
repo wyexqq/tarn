@@ -1,5 +1,5 @@
 import { batch } from "solid-js";
-import { produce } from "solid-js/store";
+import { reconcile } from "solid-js/store";
 
 import * as db from "./db";
 import { estimateTokens, titleFrom } from "./format";
@@ -12,6 +12,7 @@ import {
   patchChat,
   persistChat,
   persistMessage,
+  registerLive,
   saveMemory,
   setState,
   showToast,
@@ -149,12 +150,20 @@ export function contextOf(chat: Chat | undefined, messages: Message[], ref: stri
   return { used, limit, instructions, files, messages: Math.max(0, used - instructions - files), compactAt: Math.round(limit * COMPACT_SHARE) };
 }
 
-function updateMessage(id: string, change: (message: Message) => void): void {
-  setState("messages", (message) => message.id === id, produce(change));
+interface Run {
+  chatId: string;
+  history: Message[];
+  message: Message;
 }
 
-function messageById(id: string): Message | undefined {
-  return state.messages.find((message) => message.id === id);
+const runs = new Map<string, Run>();
+
+registerLive((chatId) => runs.get(chatId)?.message);
+
+function mutate(run: Run, change: (message: Message) => void): void {
+  change(run.message);
+  const copy = JSON.parse(JSON.stringify(run.message)) as Message;
+  setState("messages", (message) => message.id === run.message.id, reconcile(copy));
 }
 
 async function runTool(block: Extract<Block, { type: "tool" }>): Promise<{ content: string; isError: boolean }> {
@@ -185,7 +194,7 @@ interface StepUsage {
   stop: string;
 }
 
-async function streamStep(chat: Chat, messageId: string, signal: AbortSignal, stripThinking: boolean): Promise<{ assembler: Assembler; usage: StepUsage }> {
+async function streamStep(chat: Chat, run: Run, signal: AbortSignal, stripThinking: boolean): Promise<{ assembler: Assembler; usage: StepUsage }> {
   const { provider, id } = splitRef(chat.model);
   const key = state.keys[provider];
   if (!key) {
@@ -193,18 +202,18 @@ async function streamStep(chat: Chat, messageId: string, signal: AbortSignal, st
   }
   const assembler = new Assembler();
   const usage: StepUsage = { input: 0, output: 0, stop: "" };
-  const stepIndex = (messageById(messageId)?.steps?.length ?? 1) - 1;
+  const stepIndex = (run.message.steps?.length ?? 1) - 1;
   let frame = 0;
   const flush = () => {
     frame = 0;
     const blocks = JSON.parse(JSON.stringify(assembler.blocks)) as Block[];
-    updateMessage(messageId, (message) => {
+    mutate(run, (message) => {
       if (message.steps?.[stepIndex]) {
         message.steps[stepIndex].blocks = blocks;
       }
     });
   };
-  const history = buildWire(chat, state.messages.filter((message) => message.chatId === chat.id), stripThinking);
+  const history = buildWire(chat, [...run.history, run.message], stripThinking);
   await streamCompletion({
     provider,
     key,
@@ -230,9 +239,13 @@ async function streamStep(chat: Chat, messageId: string, signal: AbortSignal, st
   return { assembler, usage };
 }
 
-async function generate(chatId: string, messageId: string): Promise<void> {
+async function generate(chatId: string, assistant: Message, history: Message[]): Promise<void> {
   const local = new AbortController();
   controller = local;
+  const run: Run = { chatId, history, message: JSON.parse(JSON.stringify(assistant)) as Message };
+  runs.set(chatId, run);
+  const updateMessage = (_id: string, change: (message: Message) => void) => mutate(run, change);
+  const messageId = assistant.id;
   setState("streamingId", messageId);
   let totalIn = 0;
   let totalOut = 0;
@@ -248,7 +261,7 @@ async function generate(chatId: string, messageId: string): Promise<void> {
       });
       let outcome: Awaited<ReturnType<typeof streamStep>>;
       try {
-        outcome = await streamStep(chat, messageId, local.signal, stripped);
+        outcome = await streamStep(chat, run, local.signal, stripped);
       } catch (error) {
         if (error instanceof ThinkingMismatch && !stripped) {
           stripped = true;
@@ -315,9 +328,10 @@ async function generate(chatId: string, messageId: string): Promise<void> {
         message.steps = message.steps.filter((step, index, all) => step.blocks.length > 0 || index === all.length - 1);
       }
     });
-    const finished = messageById(messageId);
-    if (finished) await persistMessage(finished);
-    if (chat) {
+    runs.delete(chatId);
+    const finished = run.message;
+    if (chatById(chatId)) await persistMessage(finished);
+    if (chat && chatById(chatId)) {
       patchChat(chatId, {
         cost: chat.cost + cost,
         updatedAt: Date.now(),
@@ -483,12 +497,13 @@ export async function send(text: string, files: Attachment[]): Promise<void> {
   }
   const userMessage: Message = { id: db.newId(), chatId, role: "user", at: Date.now(), text: trimmed, files };
   const assistant: Message = { id: db.newId(), chatId, role: "assistant", at: Date.now() + 1, steps: [], model: chatById(chatId)?.model, pending: true };
+  const history = [...state.messages.filter((message) => message.chatId === chatId), userMessage];
   batch(() => {
     setState("messages", (list) => [...list, userMessage, assistant]);
   });
   await persistMessage(userMessage);
   patchChat(chatId, { updatedAt: Date.now() });
-  await generate(chatId, assistant.id);
+  await generate(chatId, assistant, history);
 }
 
 export function stop(): void {
@@ -510,9 +525,10 @@ export async function regenerate(messageId?: string, model?: string): Promise<vo
     patchChat(chatId, { compaction: undefined, lastInput: 0, lastOutput: 0 });
   }
   const assistant: Message = { id: db.newId(), chatId, role: "assistant", at: Date.now(), steps: [], model: chatById(chatId)?.model, pending: true };
+  const history = state.messages.slice(0, cut + 1).filter((message) => message.chatId === chatId);
   setState("messages", (list) => [...list.slice(0, cut + 1), assistant]);
   await Promise.all(removed.map((message) => db.remove("messages", message.id)));
-  await generate(chatId, assistant.id);
+  await generate(chatId, assistant, history);
 }
 
 export async function forkChat(chatId: string, upToMessageId?: string): Promise<string | null> {

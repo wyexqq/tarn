@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 )
@@ -50,6 +51,8 @@ type relay struct {
 	stats     *stats
 	inflight  atomic.Int64
 	slots     chan struct{}
+	bodyMu    sync.Mutex
+	bodyUsed  int64
 	upstreams map[string]provider
 }
 
@@ -229,7 +232,27 @@ func (r *relay) proxy(w http.ResponseWriter, req *http.Request) {
 	defer r.inflight.Add(-1)
 
 	var body []byte
+	var reserved int64
+	defer func() {
+		if reserved > 0 {
+			r.releaseBody(reserved)
+		}
+	}()
 	if req.Method == http.MethodPost {
+		if req.ContentLength > r.cfg.MaxBody {
+			writeError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("Запрос больше %d МБ", r.cfg.MaxBody>>20))
+			return
+		}
+		reserved = r.cfg.MaxBody
+		if req.ContentLength >= 0 {
+			reserved = req.ContentLength
+		}
+		if !r.reserveBody(reserved) {
+			reserved = 0
+			w.Header().Set("Retry-After", "10")
+			writeError(w, http.StatusServiceUnavailable, "Сервер занят, попробуй через минуту")
+			return
+		}
 		limited := http.MaxBytesReader(w, req.Body, r.cfg.MaxBody)
 		read, err := io.ReadAll(limited)
 		if err != nil {
@@ -273,6 +296,13 @@ func (r *relay) proxy(w http.ResponseWriter, req *http.Request) {
 	}
 	upReq.Header.Set("User-Agent", "Tarn/"+version)
 	upResp, err := r.client.Do(upReq)
+	body = nil
+	upReq.Body = nil
+	upReq.GetBody = nil
+	if reserved > 0 {
+		r.releaseBody(reserved)
+		reserved = 0
+	}
 	if err != nil {
 		rec.Status = 502
 		rec.Err = "upstream"
@@ -333,6 +363,25 @@ func (r *relay) proxy(w http.ResponseWriter, req *http.Request) {
 		}
 	}
 	rec.In, rec.Out = meter.totals()
+}
+
+func (r *relay) reserveBody(size int64) bool {
+	r.bodyMu.Lock()
+	defer r.bodyMu.Unlock()
+	if r.bodyUsed+size > r.cfg.BodyBudget {
+		return false
+	}
+	r.bodyUsed += size
+	return true
+}
+
+func (r *relay) releaseBody(size int64) {
+	r.bodyMu.Lock()
+	defer r.bodyMu.Unlock()
+	r.bodyUsed -= size
+	if r.bodyUsed < 0 {
+		r.bodyUsed = 0
+	}
 }
 
 func limitMessage(v verdict) string {

@@ -19,7 +19,7 @@ func testRelay(t *testing.T, upstream *httptest.Server, tweak func(*config)) (*r
 	t.Helper()
 	cfg := config{
 		AppToken: testToken, AdminKey: "admin-key-0123456789", DataDir: t.TempDir(),
-		MaxBody: 1 << 20, GlobalStreams: 50, IPStreams: 4, DeviceStreams: 3,
+		MaxBody: 1 << 20, BodyBudget: 8 << 20, GlobalStreams: 50, IPStreams: 4, DeviceStreams: 3,
 		IPPerMinute: 600, DevicePerMinute: 600, IPBurst: 100, DeviceBurst: 100,
 		BadTokenLimit: 5, BanFor: time.Hour, RequestLimit: time.Minute, UpstreamSilence: 5 * time.Second,
 		UpstreamOverride: upstream.URL,
@@ -340,5 +340,34 @@ func TestStatsPersist(t *testing.T) {
 	again, _ := openStats(dir)
 	if again.report().Today.Requests != 1 || !again.isBlocked("device-zzzz-9999") {
 		t.Fatal("stats not persisted")
+	}
+}
+
+func TestBodyBudget(t *testing.T) {
+	release := make(chan struct{})
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		io.Copy(io.Discard, r.Body)
+		<-release
+		w.WriteHeader(200)
+	}))
+	defer up.Close()
+	r, srv := testRelay(t, up, func(c *config) { c.BodyBudget = 1 << 20; c.MaxBody = 1 << 20 })
+	if !r.reserveBody(900 << 10) {
+		t.Fatal("reserve failed")
+	}
+	resp := call(t, srv, "POST", "/v1/p/anthropic/messages", `{"model":"m","pad":"`+strings.Repeat("a", 200<<10)+`"}`, nil)
+	resp.Body.Close()
+	if resp.StatusCode != 503 {
+		t.Fatalf("want 503 when budget is spent, got %d", resp.StatusCode)
+	}
+	r.releaseBody(900 << 10)
+	close(release)
+	resp = call(t, srv, "POST", "/v1/p/anthropic/messages", `{"model":"m"}`, nil)
+	resp.Body.Close()
+	if resp.StatusCode != 200 {
+		t.Fatalf("want 200 after release, got %d", resp.StatusCode)
+	}
+	if r.bodyUsed != 0 {
+		t.Fatalf("budget leaked: %d", r.bodyUsed)
 	}
 }

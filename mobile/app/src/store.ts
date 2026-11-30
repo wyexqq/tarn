@@ -219,6 +219,12 @@ export function patchChat(id: string, patch: Partial<Chat>): Chat | undefined {
   return updated;
 }
 
+let liveMessage: ((chatId: string) => Message | undefined) | null = null;
+
+export function registerLive(fn: (chatId: string) => Message | undefined): void {
+  liveMessage = fn;
+}
+
 export async function openChat(id: string | null): Promise<void> {
   if (!id) {
     batch(() => {
@@ -229,6 +235,10 @@ export async function openChat(id: string | null): Promise<void> {
   }
   const messages = await db.getByChat<Message>(id);
   messages.sort((left, right) => left.at - right.at || left.id.localeCompare(right.id));
+  const live = liveMessage?.(id);
+  if (live && !messages.some((message) => message.id === live.id)) {
+    messages.push(JSON.parse(JSON.stringify(live)) as Message);
+  }
   batch(() => {
     setState("currentId", id);
     setState("messages", reconcile(messages));

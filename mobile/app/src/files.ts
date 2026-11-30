@@ -2,7 +2,7 @@ import { newId } from "./db";
 import type { Attachment } from "./store";
 
 const MAX_IMAGE_SIDE = 1600;
-const MAX_PDF_BYTES = 20 * 1024 * 1024;
+const MAX_PDF_BYTES = 15 * 1024 * 1024;
 const MAX_TEXT_CHARS = 300_000;
 const TEXT_EXTENSIONS = /\.(txt|md|markdown|csv|tsv|json|xml|yaml|yml|toml|ini|log|html|htm|css|js|jsx|ts|tsx|py|rs|go|java|kt|swift|c|h|cpp|hpp|cs|php|rb|sh|sql|env|conf)$/i;
 
@@ -49,7 +49,7 @@ export async function readAttachment(file: File): Promise<Attachment> {
     return { id: newId(), kind: "image", name, mime, data, size: data.length, tokens: 1600, preview };
   }
   if (file.type === "application/pdf" || /\.pdf$/i.test(name)) {
-    if (file.size > MAX_PDF_BYTES) throw new Error("PDF больше 20 МБ");
+    if (file.size > MAX_PDF_BYTES) throw new Error("PDF больше 15 МБ");
     const data = (await readAsDataUrl(file)).split(",")[1] ?? "";
     return { id: newId(), kind: "pdf", name, mime: "application/pdf", data, size: file.size, tokens: Math.max(1500, Math.round(file.size / 40)) };
   }

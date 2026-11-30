@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   android: {
     adjustMarginsForEdgeToEdge: "force",
     backgroundColor: "#1a1918",
-    allowMixedContent: false,
+    allowMixedContent: process.env.TARN_TEST === "1",
     webContentsDebuggingEnabled: process.env.TARN_TEST === "1",
   },
   plugins: {

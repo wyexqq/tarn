@@ -15,6 +15,7 @@ type config struct {
 	AdminKey         string
 	DataDir          string
 	MaxBody          int64
+	BodyBudget       int64
 	GlobalStreams    int
 	IPStreams        int
 	DeviceStreams    int
@@ -43,6 +44,7 @@ func loadConfig() (config, error) {
 		AdminKey:         os.Getenv("TARN_ADMIN_KEY"),
 		DataDir:          os.Getenv("TARN_DATA"),
 		MaxBody:          int64(envInt("TARN_MAX_BODY_MB", 25)) << 20,
+		BodyBudget:       int64(envInt("TARN_BODY_BUDGET_MB", 160)) << 20,
 		GlobalStreams:    envInt("TARN_GLOBAL_STREAMS", 300),
 		IPStreams:        envInt("TARN_IP_STREAMS", 8),
 		DeviceStreams:    envInt("TARN_DEVICE_STREAMS", 6),
