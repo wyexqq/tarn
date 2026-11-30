@@ -282,7 +282,7 @@ export function ChatView() {
   };
   const press = (event: PointerEvent, message: Message) => {
     const target = event.target as HTMLElement;
-    if (target.closest("button, a, iframe, details, .widget, input, textarea")) return;
+    if (target.closest("button, a, iframe, details, .widget, input, textarea, pre, table")) return;
     pressed = event.currentTarget as HTMLElement;
     pressed.classList.add("pressing");
     pressTimer = window.setTimeout(() => {

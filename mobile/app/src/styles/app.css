@@ -94,7 +94,9 @@ textarea:focus-visible, input:focus-visible { outline: none; }
 ::selection { background: color-mix(in srgb, var(--accent) 32%, transparent); }
 svg.i { stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-.app { position: relative; height: 100%; overflow: clip; background: var(--bg); }
+.app { position: relative; height: calc(100% - var(--kb, 0px)); overflow: clip; background: var(--bg); transition: height .12s; }
+.u, .a { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.a pre, .a code, .a table { -webkit-user-select: text; user-select: text; }
 .view { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); padding-top: var(--safe-top); transition: transform .3s var(--out); }
 .view.in-f { animation: inF .34s var(--out) both; }
 .view.in-b { animation: inB .34s var(--out) both; }
