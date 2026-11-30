@@ -5,3 +5,5 @@ src-tauri/gen
 e2e-shots
 *.log
 mobile/app/e2e-android
+*.apk
+*.aab
