@@ -9,7 +9,7 @@ import { effectiveTheme, themeChoice, type ThemeChoice } from "../theme";
 import { back, closeDrawer, drawerOpen, freshChatId, go, goRoot, openSheet, setKeyProvider, setMemoryEditId, setMenuChatId, setModelPurpose } from "../ui";
 import { Composer } from "./Composer";
 import { BigLogo, Icon, Mark } from "./icons";
-import { RELAY_URL } from "../config";
+import { APP_VERSION, RELAY_URL } from "../config";
 
 function Top(props: { title: string; right?: any }) {
   return (
@@ -567,7 +567,7 @@ export function Settings() {
             </button>
           </div>
           <WipeButton />
-          <div style={{ "text-align": "center", color: "var(--faint)", "font-size": "13px", margin: "4px 0 18px" }}>Tarn 1.0.0 · {effectiveTheme() === "dark" ? "тёмная" : "светлая"} тема</div>
+          <div style={{ "text-align": "center", color: "var(--faint)", "font-size": "13px", margin: "4px 0 18px" }}>Tarn {APP_VERSION} · {effectiveTheme() === "dark" ? "тёмная" : "светлая"} тема</div>
         </div>
       </div>
     </>

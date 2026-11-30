@@ -21,7 +21,6 @@ export function Composer(props: { placeholder: string }) {
   let dictation: Dictation | null = null;
   let before = "";
   let timer = 0;
-  let handledPick = 0;
 
   const resize = () => {
     if (!area) return;
@@ -41,8 +40,9 @@ export function Composer(props: { placeholder: string }) {
 
   createEffect(() => {
     const request = filePickRequest();
-    if (!request || request.serial === handledPick) return;
-    handledPick = request.serial;
+    if (!request) return;
+    setFilePickRequest(null);
+    if (Date.now() - request.serial > 3000) return;
     if (!area?.isConnected || area.offsetParent === null) return;
     (request.kind === "image" ? imageInput : request.kind === "camera" ? cameraInput : fileInput)?.click();
   });

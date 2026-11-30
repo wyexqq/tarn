@@ -146,10 +146,9 @@ function ModelsSheet() {
 }
 
 function AttachSheet() {
-  let serial = 0;
   const pick = (kind: "image" | "camera" | "file") => {
     closeSheet();
-    setFilePickRequest({ kind, serial: ++serial + Date.now() });
+    setFilePickRequest({ kind, serial: Date.now() });
   };
   return (
     <Sheet name="attach">

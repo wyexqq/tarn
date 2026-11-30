@@ -79,6 +79,14 @@ function check(name, ok, detail = "") {
   const chip = await page.textContent(".chip .model-name");
   check("Модель по умолчанию Sonnet 5.5", chip.includes("Sonnet 5.5"), chip);
 
+  let choosers = 0;
+  if (!ANDROID) page.on("filechooser", () => choosers++);
+  await page.click('.composer [aria-label="Прикрепить"]');
+  await page.waitForTimeout(500);
+  await page.click(".sheet.on >> text=Камера");
+  await page.waitForTimeout(800);
+  if (!ANDROID) check("Камера открывается один раз", choosers === 1, String(choosers));
+
   await sendText("Почему падает сборка?");
   await page.waitForSelector(".u");
   await page.waitForTimeout(400);
@@ -204,6 +212,8 @@ function check(name, ok, detail = "") {
 
   await page.click('.top [aria-label="Новый чат"]');
   await page.waitForSelector(".hero");
+  await page.waitForTimeout(800);
+  if (!ANDROID) check("Камера не открывается сама в новом чате", choosers === 1, String(choosers));
   await page.click('[aria-label="Настройки"]');
   await page.waitForSelector("text=Лимит контекста");
   await page.waitForTimeout(800);
