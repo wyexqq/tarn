@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="color-scheme" content="light dark" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src __CONNECT_SRC__; frame-src 'self' about: data:; child-src 'self' about: data:; font-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'" />
+    <title>Tarn</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #1a1918; }
+      @media (prefers-color-scheme: light) { html, body { background: #faf9f7; } }
+      #boot { position: fixed; inset: 0; display: grid; place-items: center; }
+      #boot svg { width: 72px; height: 72px; border-radius: 19px; }
+    </style>
+  </head>
+  <body>
+    <div id="boot"><svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#1e1d1b"/><path d="M212 640 L392 372 L512 548 L612 420 L812 640 Z" fill="#d97757"/><rect x="212" y="694" width="600" height="44" rx="22" fill="#d97757" opacity="0.55"/><rect x="312" y="776" width="400" height="36" rx="18" fill="#d97757" opacity="0.28"/></svg></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "name": "tarn-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test tests/",
+    "sync": "npm run build && cap sync android"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-secure-storage": "7.1.6",
+    "@capacitor-community/speech-recognition": "7.0.1",
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/browser": "7.0.4",
+    "@capacitor/clipboard": "7.0.4",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/filesystem": "7.1.9",
+    "@capacitor/haptics": "7.0.5",
+    "@capacitor/keyboard": "7.0.6",
+    "@capacitor/share": "7.0.4",
+    "@capacitor/splash-screen": "7.0.5",
+    "@capacitor/status-bar": "7.0.6",
+    "highlight.js": "11.10.0",
+    "marked": "14.1.4",
+    "solid-js": "1.9.20"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "typescript": "5.9.3",
+    "vite": "5.4.21",
+    "vite-plugin-solid": "2.11.17"
+  }
+}

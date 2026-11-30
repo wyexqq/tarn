@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tarn</string>
+    <string name="title_activity_main">Tarn</string>
+    <string name="package_name">app.tarn.mobile</string>
+    <string name="custom_url_scheme">app.tarn.mobile</string>
+</resources>
