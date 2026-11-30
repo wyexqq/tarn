@@ -271,10 +271,9 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round
       <section class="view" data-v="login">
         <div class="login">
           <div class="lg"><span class="dotlogo"></span><b>Tarn</b></div>
-          <div class="field" style="text-align:center"><label>Код доступа</label></div>
-          <div class="pin" id="pin"><span>4</span><span>8</span><span>1</span><span class="f"></span><span></span><span></span></div>
-          <button class="btn" data-go="home">Войти</button>
-          <div class="srv"><span class="dot"></span>tarn.flextg.duckdns.org</div>
+          <div style="padding:0 20px 4px"><div class="seg" id="ob-seg"><button class="on">Anthropic</button><button>OpenAI</button><button>Google</button><button>Ещё</button></div></div>
+          <div class="field"><input id="ob-key" placeholder="Вставь API-ключ" autocomplete="off"></div>
+          <button class="btn" data-onboard>Начать</button>
         </div>
       </section>
 
@@ -287,8 +286,8 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round
         <div class="scroll">
           <div class="hero"><h2>С чего начнём?</h2></div>
           <div class="label">Продолжить</div>
-          <div class="row" data-go="chat"><span class="t">Сборка Rust падает на Windows</span><span class="badge cc">CC</span><span class="m">9:44</span></div>
-          <div class="row" data-go="chat"><span class="t">Рефакторинг очереди заказов</span><span class="badge cx">CX</span><span class="m">вчера</span></div>
+          <div class="row" data-go="chat"><span class="t">Сборка Rust падает на Windows</span><span class="m">9:44</span></div>
+          <div class="row" data-go="chat"><span class="t">Рефакторинг очереди заказов</span><span class="m">вчера</span></div>
           <div class="row" data-go="chat"><span class="t">Письмо клиенту про сроки</span><span class="m">вчера</span></div>
           <div class="prov"><span><i class="dot"></i>Anthropic</span><span><i class="dot"></i>OpenAI</span><span><i class="dot"></i>Google</span><span class="add" data-go="keys">+ добавить ключ</span></div>
         </div>
@@ -369,11 +368,6 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round
           <div class="grow ttl">Настройки</div>
         </div>
         <div class="scroll">
-          <div class="sec">Сервер</div>
-          <div class="card">
-            <div class="row"><span class="t">Адрес</span><span class="val">tarn.flextg.duckdns.org</span></div>
-            <div class="row"><span class="t">Связь</span><span class="val" style="display:flex;align-items:center;gap:6px"><i class="dot"></i>48 мс</span></div>
-          </div>
           <div class="sec">Модели</div>
           <div class="card">
             <div class="row" data-go="keys"><span class="t">Ключи</span><span class="val">3 из 8</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
@@ -384,7 +378,6 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round
           <div class="card">
             <div class="row"><span class="t">Сжимать длинные чаты</span><span class="sw-t on" data-toggle></span></div>
             <div class="row"><span class="t">Цена у каждого ответа</span><span class="sw-t on" data-toggle></span></div>
-            <div class="row"><span class="t">Подтягивать Claude Code и Codex</span><span class="sw-t on" data-toggle></span></div>
             <div class="row" data-go="memory"><span class="t">Память</span><span class="val">12 записей</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
           </div>
           <div class="sec">Внешний вид</div>
@@ -392,7 +385,7 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round
             <div class="row"><div class="seg" id="theme-seg" style="flex:1"><button data-th="system">Система</button><button data-th="light">Светлая</button><button data-th="dark" class="on">Тёмная</button></div></div>
             <div class="row"><span class="t">Язык диктовки</span><span class="val">Русский</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
           </div>
-          <button class="btn ghost" data-go="login">Выйти</button>
+          <button class="btn ghost" data-wipe>Стереть все данные</button>
           <div class="srv" style="margin:4px 0 18px">Tarn 0.1.0</div>
         </div>
       </section>
@@ -407,7 +400,7 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round
           <div class="card">
             <div class="row"><span class="t">Отвечать по-русски и коротко</span></div>
             <div class="row"><span class="t">Код без комментариев</span></div>
-            <div class="row"><span class="t">Сервер на Ubuntu 24.04, docker compose</span></div>
+            <div class="row"><span class="t">Сервер на Ubuntu 24.04</span></div>
             <div class="row"><span class="t">Основной стек: Rust, SolidJS, Python</span></div>
             <div class="row"><span class="t">Не предлагать платные сервисы без спроса</span></div>
           </div>
@@ -505,9 +498,9 @@ const KEYS = [
   ['OpenRouter', '', false], ['DeepSeek', '', false], ['Mistral', '', false], ['xAI', '', false], ['Groq', '', false]
 ];
 const HIST = [
-  ['Сегодня', [['Сборка Rust падает на Windows', 'cc', '9:44', '$0,06'], ['Тексты для лендинга', '', '8:12', '$0,02']]],
-  ['Вчера', [['Рефакторинг очереди заказов', 'cx', '22:10', '$0,41'], ['Письмо клиенту про сроки', '', '18:03', '$0,01'], ['Разбор логов сервера за неделю', '', '11:47', '$6,05']]],
-  ['Неделя', [['План переезда на Postgres 17', '', 'пт', '$1,72'], ['Telegram-бот для заявок', 'cc', 'чт', '$0,88'], ['Перевод договора', '', 'ср', '$0,09'], ['Идеи для подарка', '', 'пн', '$0,01']]]
+  ['Сегодня', [['Сборка Rust падает на Windows', '', '9:44', '$0,06'], ['Тексты для лендинга', '', '8:12', '$0,02']]],
+  ['Вчера', [['Рефакторинг очереди заказов', '', '22:10', '$0,41'], ['Письмо клиенту про сроки', '', '18:03', '$0,01'], ['Разбор логов сервера за неделю', '', '11:47', '$6,05']]],
+  ['Неделя', [['План переезда на Postgres 17', '', 'пт', '$1,72'], ['Telegram-бот для заявок', '', 'чт', '$0,88'], ['Перевод договора', '', 'ср', '$0,09'], ['Идеи для подарка', '', 'пн', '$0,01']]]
 ];
 let model = 'Sonnet 5.5';
 let stack = [];
@@ -568,7 +561,7 @@ function renderModels() {
   }).join('');
 }
 function renderKeys() {
-  $('#keys-list').innerHTML = KEYS.map(k => '<div class="row" data-key="' + k[0] + '"><i class="dot' + (k[2] ? '' : ' off') + '"></i><span class="t">' + k[0] + '</span><span class="kv">' + (k[1] || 'Добавить') + '</span>' + IC.chev + '</div>').join('') + '<div class="row"><i class="dot"></i><span class="t">Ollama</span><span class="kv">На компьютере</span></div>';
+  $('#keys-list').innerHTML = KEYS.map(k => '<div class="row" data-key="' + k[0] + '"><i class="dot' + (k[2] ? '' : ' off') + '"></i><span class="t">' + k[0] + '</span><span class="kv">' + (k[1] || 'Добавить') + '</span>' + IC.chev + '</div>').join('');
 }
 function metaHtml(m) {
   return '<div class="meta"><button class="ib" data-toast="Скопировано" aria-label="Копировать">' + IC.copy + '</button><button class="ib" data-retry aria-label="Заново">' + IC.retry + '</button><button class="ib" data-open="models" aria-label="Другой моделью">' + IC.branch + '</button><span class="info">' + m + '</span><span class="sep"></span><button class="ib" data-open="msgact" aria-label="Ещё">' + IC.more + '</button></div>';
@@ -693,10 +686,13 @@ function drawSpend() {
 }
 
 app.addEventListener('click', e => {
-  const t = e.target.closest('[data-go],[data-open],[data-back],[data-send],[data-dict],[data-dict-cancel],[data-dict-done],[data-toast],[data-model],[data-chat],[data-new],[data-attach],[data-retry],[data-key],[data-key-save],[data-key-del],[data-toggle],[data-th],[data-compact],[data-delete],#scrim,#spend-seg button');
+  const t = e.target.closest('[data-go],[data-open],[data-back],[data-send],[data-dict],[data-dict-cancel],[data-dict-done],[data-toast],[data-model],[data-chat],[data-new],[data-attach],[data-retry],[data-key],[data-key-save],[data-key-del],[data-toggle],[data-th],[data-compact],[data-delete],[data-onboard],[data-wipe],#ob-seg button,#scrim,#spend-seg button');
   if (!t) return;
   const d = t.dataset;
   if (t.id === 'scrim') return closeAll();
+  if (t.closest('#ob-seg')) { $$('#ob-seg button').forEach(b => b.classList.toggle('on', b === t)); return; }
+  if ('onboard' in d) { stack = []; current = null; show('home', false); toast('Ключ работает'); return; }
+  if ('wipe' in d) { stack = []; current = null; show('login', false); return; }
   if (t.closest('#spend-seg')) { $$('#spend-seg button').forEach(b => b.classList.toggle('on', b === t)); spendKey = t.textContent; drawSpend(); return; }
   if (d.go) { if (d.go === 'login') stack = []; return show(d.go); }
   if (d.open) return open(d.open);
@@ -752,7 +748,7 @@ $('#msgs').addEventListener('pointerdown', e => { if (e.target.closest('[data-lo
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('#msgs').addEventListener(ev, () => clearTimeout(pressT)));
 
 const SCREENS = [
-  ['Вход', [['login', 'Код доступа']]],
+  ['Вход', [['login', 'Первый запуск']]],
   ['Чаты', [['home', 'Главная'], ['chat', 'Чат'], ['@stream', 'Ответ пишется'], ['@dict', 'Голосовой ввод'], ['@attach', 'Прикрепить файл'], ['@drawer', 'История'], ['@models', 'Выбор модели'], ['@msgact', 'Действия с ответом'], ['@menu', 'Меню чата']]],
   ['Остальное', [['spend', 'Расходы'], ['settings', 'Настройки'], ['keys', 'Ключи'], ['@keyedit', 'Добавить ключ'], ['memory', 'Память']]]
 ];
