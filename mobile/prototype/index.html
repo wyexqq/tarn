@@ -1,0 +1,791 @@
+<title>Tarn Mobile</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #faf9f7;
+  --panel: #f3f1ed;
+  --raised: #ffffff;
+  --hover: #ebe8e2;
+  --line: #e0dcd5;
+  --line-strong: #c9c4bb;
+  --fg: #23211e;
+  --dim: #66615a;
+  --faint: #8e8880;
+  --accent: #c15f3c;
+  --accent-soft: #f6e6df;
+  --on-accent: #ffffff;
+  --codex: #3f6ea8;
+  --codex-soft: #e3ebf5;
+  --ok: #4a8c55;
+  --danger: #b5403a;
+  --scrim: rgba(40, 36, 30, 0.28);
+  --code-bg: #f3f1ed;
+  --hl-keyword: #a2452a;
+  --hl-string: #4a7a4f;
+  --hl-title: #2d6495;
+  --s1: #3f6ea8;
+  --s2: #4a8c55;
+  --s3: #c15f3c;
+  --stage: #e9e6e0;
+  --frame: #1c1b1a;
+  --ui: Roboto, "Segoe UI", system-ui, sans-serif;
+  --mono: "Roboto Mono", "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --stage: #121110;
+    --frame: #050505;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --stage: #121110;
+  --frame: #050505;
+}
+.app[data-app-theme="dark"], .app[data-app-theme="system-dark"] {
+  color-scheme: dark;
+  --bg: #1a1918;
+  --panel: #201f1d;
+  --raised: #2a2826;
+  --hover: #34312e;
+  --line: #383532;
+  --line-strong: #4c4843;
+  --fg: #ece8e2;
+  --dim: #aaa49c;
+  --faint: #7d7871;
+  --accent: #d97757;
+  --accent-soft: #3a2a23;
+  --on-accent: #1d1410;
+  --codex: #86a9d6;
+  --codex-soft: #232c38;
+  --ok: #86b98c;
+  --danger: #e58a82;
+  --scrim: rgba(8, 7, 6, 0.55);
+  --code-bg: #201f1d;
+  --hl-keyword: #e39a7f;
+  --hl-string: #a3c9a0;
+  --hl-title: #94b8e0;
+  --s1: #6f98cc;
+  --s2: #79ad80;
+  --s3: #d97757;
+}
+html, body { height: 100%; }
+body { background: var(--stage); color: var(--fg); font-family: var(--ui); font-size: 15px; margin: 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+button, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.stage { min-height: 100%; display: flex; gap: 40px; align-items: center; justify-content: center; padding-block: 24px; }
+.index { width: 230px; display: flex; flex-direction: column; gap: 2px; color: var(--fg); }
+.index h1 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+.index p { margin: 0 0 14px; color: var(--faint); font-size: 13px; }
+.index button { text-align: left; padding: 7px 10px; border-radius: 8px; font-size: 14px; color: var(--dim); }
+.index button:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.index button.on { background: color-mix(in srgb, var(--fg) 10%, transparent); color: var(--fg); font-weight: 500; }
+.index .grp { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin: 12px 10px 4px; }
+.phone { width: 392px; height: 836px; border-radius: 52px; background: var(--frame); padding: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.28); flex: none; }
+.app { position: relative; width: 100%; height: 100%; border-radius: 41px; overflow: hidden; background: var(--bg); color: var(--fg); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; }
+.sbar { height: 38px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 26px 0; font-size: 13px; font-weight: 600; color: var(--fg); }
+.sbar .cam { width: 11px; height: 11px; border-radius: 50%; background: var(--frame); }
+.sbar .ic { display: flex; gap: 6px; align-items: center; }
+.view { position: absolute; inset: 38px 0 0; display: none; flex-direction: column; background: var(--bg); }
+.view.on { display: flex; }
+.top { height: 54px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px; }
+.top .grow { flex: 1; min-width: 0; }
+.top .ttl { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top .sub { font-size: 12px; color: var(--faint); display: flex; gap: 6px; align-items: center; }
+.ib { width: 42px; height: 42px; display: inline-grid; place-items: center; border-radius: 12px; color: var(--dim); flex: none; }
+.ib:active { background: var(--hover); }
+.ib svg, .ic svg { width: 22px; height: 22px; }
+svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.scroll { flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; padding-left: 4px; }
+.dotlogo { width: 14px; height: 14px; border-radius: 4px; background: var(--accent); }
+.hero { padding: 92px 22px 10px; }
+.hero h2 { font-size: 28px; font-weight: 600; margin: 0 0 26px; letter-spacing: -.01em; }
+.label { font-size: 13px; color: var(--faint); padding: 0 22px; margin: 6px 0 2px; }
+.row { display: flex; align-items: center; gap: 10px; padding: 12px 22px; min-height: 48px; }
+.row:active { background: var(--hover); }
+.row .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .m { color: var(--faint); font-size: 13px; font-variant-numeric: tabular-nums; flex: none; }
+.badge { font-size: 10.5px; font-weight: 700; padding: 1px 5px; border-radius: 5px; letter-spacing: .02em; flex: none; }
+.badge.cc { background: var(--accent-soft); color: var(--accent); }
+.badge.cx { background: var(--codex-soft); color: var(--codex); }
+.prov { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 22px 22px 8px; font-size: 13.5px; color: var(--dim); }
+.prov span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; }
+.dot.off { background: var(--line-strong); }
+.prov .add { color: var(--accent); }
+.composer { flex: none; margin: 6px 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 12px 10px 8px 16px; }
+.composer textarea { width: 100%; border: 0; background: none; resize: none; outline: none; min-height: 26px; max-height: 120px; padding: 0; line-height: 1.45; }
+.composer textarea::placeholder { color: var(--faint); }
+.crow { display: flex; align-items: center; gap: 4px; margin-top: 6px; margin-left: -8px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px; border-radius: 17px; font-size: 13.5px; color: var(--dim); }
+.chip:active { background: var(--hover); }
+.chip svg { width: 15px; height: 15px; }
+.send { width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; }
+.send svg { width: 19px; height: 19px; stroke-width: 2.2; }
+.send.stop svg { fill: currentColor; stroke: none; width: 13px; height: 13px; }
+.mic { color: var(--dim); }
+.dict { display: none; align-items: center; gap: 10px; }
+.composer.dicting textarea { color: var(--fg); }
+.composer.dicting .crow-main { display: none; }
+.composer.dicting .dict { display: flex; }
+.wave { flex: 1; height: 34px; display: flex; align-items: center; gap: 3px; }
+.wave i { width: 3px; border-radius: 2px; background: var(--accent); height: 6px; animation: w 1s ease-in-out infinite; }
+@keyframes w { 0%,100% { height: 5px; } 50% { height: 26px; } }
+@media (prefers-reduced-motion: reduce) { .wave i { animation: none; height: 12px; } }
+.rec { font-size: 13px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.pill { height: 36px; padding: 0 14px; border-radius: 18px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.pill.soft { background: var(--hover); color: var(--dim); }
+.pill.acc { background: var(--accent); color: var(--on-accent); font-weight: 500; }
+.msgs { padding: 6px 16px 20px; display: flex; flex-direction: column; gap: 18px; }
+.u { align-self: flex-end; max-width: 84%; background: var(--panel); border: 1px solid var(--line); padding: 9px 14px; border-radius: 18px 18px 6px 18px; }
+.a { font-size: 15px; }
+.a p { margin: 0 0 10px; }
+.a ul { margin: 0 0 10px; padding-left: 20px; }
+.a code { font-family: var(--mono); font-size: 13px; background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+.code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 10px; overflow: hidden; }
+.code .h { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 12px; font-size: 12px; color: var(--faint); border-bottom: 1px solid var(--line); }
+.code pre { margin: 0; padding: 10px 12px; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; overflow-x: auto; }
+.k { color: var(--hl-keyword); } .s { color: var(--hl-string); } .f { color: var(--hl-title); }
+.meta { display: flex; align-items: center; gap: 2px; color: var(--faint); font-size: 12.5px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.meta .ib { width: 34px; height: 34px; border-radius: 10px; }
+.meta .ib svg { width: 17px; height: 17px; }
+.meta .info { margin-left: 4px; }
+.meta .sep { flex: 1; }
+.cursor { display: inline-block; width: 8px; height: 15px; background: var(--accent); border-radius: 2px; vertical-align: -2px; animation: bl 1s steps(2) infinite; }
+@keyframes bl { 50% { opacity: 0; } }
+.thinking { color: var(--faint); font-size: 13.5px; display: flex; align-items: center; gap: 6px; }
+.ring { width: 22px; height: 22px; }
+.ring circle { stroke-width: 3; }
+.compact-note { align-self: center; font-size: 12px; color: var(--faint); border: 1px dashed var(--line-strong); padding: 4px 12px; border-radius: 12px; }
+.attach-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px 6px 6px; font-size: 13px; margin-bottom: 8px; }
+.attach-chip .thumb { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, var(--s1), var(--s2)); }
+.scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 86%; background: var(--panel); z-index: 21; transform: translateX(-100%); transition: transform .26s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; padding-top: 38px; border-right: 1px solid var(--line); }
+.drawer.on { transform: none; }
+.search { margin: 8px 14px 6px; height: 42px; border-radius: 12px; background: var(--hover); display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--faint); }
+.search svg { width: 18px; height: 18px; }
+.search input { flex: 1; border: 0; background: none; outline: none; min-width: 0; }
+.search input::placeholder { color: var(--faint); }
+.drawer .row { padding: 10px 18px; min-height: 44px; }
+.drawer .label { padding: 0 18px; margin-top: 12px; }
+.drawer .row.cur { background: var(--hover); }
+.dfoot { border-top: 1px solid var(--line); padding: 6px 0 14px; }
+.dfoot .row svg { width: 20px; height: 20px; color: var(--dim); }
+.newbtn { margin: 4px 14px 2px; height: 44px; border-radius: 12px; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-weight: 500; }
+.newbtn svg { width: 20px; height: 20px; color: var(--accent); }
+.newbtn:active { background: var(--hover); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--raised); border-radius: 24px 24px 0 0; transform: translateY(105%); transition: transform .26s cubic-bezier(.2,.8,.2,1); max-height: 86%; display: flex; flex-direction: column; padding-bottom: 14px; }
+.sheet.on { transform: none; }
+.grab { width: 38px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 9px auto 4px; flex: none; }
+.sheet h3 { margin: 4px 0 6px; padding: 0 20px; font-size: 17px; font-weight: 600; }
+.sheet .row { padding: 11px 20px; }
+.sheet .row svg { width: 21px; height: 21px; color: var(--dim); flex: none; }
+.sheet .row.danger, .sheet .row.danger svg { color: var(--danger); }
+.mrow .nm { flex: 1; min-width: 0; }
+.mrow .nm b { font-weight: 500; display: block; }
+.mrow .nm small { color: var(--faint); font-size: 12.5px; }
+.mrow .pr { font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; text-align: right; }
+.check { width: 20px; height: 20px; color: var(--accent); flex: none; visibility: hidden; }
+.mrow.sel .check { visibility: visible; }
+.grpl { font-size: 12.5px; color: var(--faint); padding: 12px 20px 2px; display: flex; align-items: center; gap: 6px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 6px 20px 4px; }
+.tile { background: var(--panel); border-radius: 16px; padding: 16px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13.5px; }
+.tile svg { width: 24px; height: 24px; color: var(--accent); }
+.seg { display: flex; background: var(--hover); border-radius: 11px; padding: 3px; gap: 2px; }
+.seg button { flex: 1; height: 32px; border-radius: 9px; font-size: 13.5px; color: var(--dim); padding: 0 10px; }
+.seg button.on { background: var(--raised); color: var(--fg); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.big { padding: 8px 20px 4px; }
+.big .v { font-size: 34px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.big .c { color: var(--faint); font-size: 13.5px; }
+.big .c b { color: var(--ok); font-weight: 500; }
+.chart { padding: 8px 12px 0 8px; }
+.legend { display: flex; gap: 14px; padding: 4px 20px 6px; font-size: 12.5px; color: var(--dim); flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 9px; height: 9px; border-radius: 3px; }
+.bar { height: 6px; border-radius: 3px; background: var(--hover); margin-top: 6px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 3px; }
+.card { margin: 10px 14px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.card .row { padding: 12px 16px; }
+.card .row + .row { border-top: 1px solid var(--line); }
+.sec { font-size: 13px; color: var(--faint); padding: 16px 30px 0; }
+.sw-t { width: 46px; height: 28px; border-radius: 14px; background: var(--line-strong); position: relative; flex: none; transition: background .15s; }
+.sw-t::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.sw-t.on { background: var(--accent); }
+.sw-t.on::after { transform: translateX(18px); }
+.chev { width: 18px; height: 18px; color: var(--faint); flex: none; }
+.val { color: var(--faint); font-size: 14px; flex: none; }
+.kv { font-family: var(--mono); font-size: 12.5px; color: var(--faint); }
+.field { margin: 8px 20px; }
+.field label { display: block; font-size: 13px; color: var(--faint); margin-bottom: 6px; }
+.field input { width: 100%; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); padding: 0 14px; outline: none; }
+.field input:focus { border-color: var(--accent); }
+.btn { margin: 14px 20px 0; height: 50px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 15.5px; display: flex; align-items: center; justify-content: center; width: calc(100% - 40px); }
+.btn.ghost { background: none; color: var(--danger); font-weight: 500; margin-top: 6px; }
+.login { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 80px; }
+.login .lg { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 34px; }
+.login .lg .dotlogo { width: 56px; height: 56px; border-radius: 16px; }
+.login .lg b { font-size: 26px; font-weight: 600; }
+.pin { display: flex; gap: 10px; justify-content: center; margin: 10px 0 4px; }
+.pin span { width: 44px; height: 54px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; font-size: 22px; font-weight: 600; }
+.pin span.f { border-color: var(--accent); }
+.srv { text-align: center; color: var(--faint); font-size: 13px; margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.toast { position: absolute; left: 50%; bottom: 96px; transform: translate(-50%, 20px); background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 12px; font-size: 13.5px; opacity: 0; transition: all .2s; z-index: 40; pointer-events: none; white-space: nowrap; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.menu { position: absolute; top: 92px; right: 10px; z-index: 21; background: var(--raised); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2); padding: 6px 0; min-width: 210px; display: none; }
+.menu.on { display: block; }
+.menu .row { padding: 10px 16px; min-height: 42px; }
+.menu .row svg { width: 19px; height: 19px; color: var(--dim); }
+.menu .row.danger, .menu .row.danger svg { color: var(--danger); }
+.ctx { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.top-exp { display: flex; flex-direction: column; padding: 2px 20px 8px; gap: 2px; }
+.top-exp .row { padding: 10px 0; }
+.empty-pad { height: 10px; }
+@media (max-width: 720px) {
+  body { padding-left: 0; padding-right: 0; }
+  .index { display: none; }
+  .stage { padding-block: 0; }
+  .phone { width: 100%; height: 100dvh; border-radius: 0; padding: 0; box-shadow: none; background: var(--bg); }
+  .app { border-radius: 0; }
+  .sbar { display: none; }
+  .view { inset: 0; }
+  .drawer, .sheet { padding-top: 0; }
+  .drawer { padding-top: 8px; }
+}
+</style>
+
+<div class="stage">
+  <nav class="index" id="index">
+    <h1>Tarn для телефона</h1>
+    <p>Макет. Всё кликается внутри телефона, а тут можно прыгнуть сразу на нужный экран.</p>
+  </nav>
+  <div class="phone">
+    <div class="app" id="app" data-app-theme="dark">
+      <div class="sbar"><span>9:41</span><span class="cam"></span><span class="ic"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M2 18h3M7 15v3M12 11v7M17 7v11"/></svg><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="7" width="16" height="10" rx="2.5"/><path d="M21 10.5v3"/><rect x="5" y="9" width="10" height="6" rx="1" fill="currentColor" stroke="none"/></svg></span></div>
+
+      <section class="view" data-v="login">
+        <div class="login">
+          <div class="lg"><span class="dotlogo"></span><b>Tarn</b></div>
+          <div class="field" style="text-align:center"><label>Код доступа</label></div>
+          <div class="pin" id="pin"><span>4</span><span>8</span><span>1</span><span class="f"></span><span></span><span></span></div>
+          <button class="btn" data-go="home">Войти</button>
+          <div class="srv"><span class="dot"></span>tarn.flextg.duckdns.org</div>
+        </div>
+      </section>
+
+      <section class="view" data-v="home">
+        <div class="top">
+          <button class="ib" data-open="drawer" aria-label="История"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+          <div class="grow brand"><span class="dotlogo"></span>Tarn</div>
+          <button class="ib" data-go="settings" aria-label="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        </div>
+        <div class="scroll">
+          <div class="hero"><h2>С чего начнём?</h2></div>
+          <div class="label">Продолжить</div>
+          <div class="row" data-go="chat"><span class="t">Сборка Rust падает на Windows</span><span class="badge cc">CC</span><span class="m">9:44</span></div>
+          <div class="row" data-go="chat"><span class="t">Рефакторинг очереди заказов</span><span class="badge cx">CX</span><span class="m">вчера</span></div>
+          <div class="row" data-go="chat"><span class="t">Письмо клиенту про сроки</span><span class="m">вчера</span></div>
+          <div class="prov"><span><i class="dot"></i>Anthropic</span><span><i class="dot"></i>OpenAI</span><span><i class="dot"></i>Google</span><span class="add" data-go="keys">+ добавить ключ</span></div>
+        </div>
+        <div class="composer" data-composer>
+          <div class="attach-slot"></div>
+          <textarea rows="1" placeholder="Спроси что угодно"></textarea>
+          <div class="crow crow-main">
+            <button class="ib" data-open="attach" aria-label="Прикрепить"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button class="chip" data-open="models"><span class="model-name">Sonnet 5.5</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span style="flex:1"></span>
+            <button class="ib mic" data-dict aria-label="Голос"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+            <button class="send" data-send aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+          </div>
+          <div class="crow dict">
+            <button class="ib" data-dict-cancel aria-label="Отмена"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            <div class="wave"></div>
+            <span class="rec">0:07</span>
+            <button class="send" data-dict-done aria-label="Готово"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-v="chat">
+        <div class="top">
+          <button class="ib" data-open="drawer" aria-label="История"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+          <div class="grow">
+            <div class="ttl" id="chat-title">Сборка Rust падает на Windows</div>
+            <div class="sub"><span class="model-name">Sonnet 5.5</span><span>·</span><span id="chat-cost">$0,061</span><span>·</span><span class="ctx"><svg class="ring" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="9" stroke="var(--line-strong)"/><circle cx="12" cy="12" r="9" stroke="var(--accent)" stroke-dasharray="57 100" transform="rotate(-90 12 12)"/></svg>18%</span></div>
+          </div>
+          <button class="ib" data-new aria-label="Новый чат"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+          <button class="ib" data-open="menu" aria-label="Ещё"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg></button>
+        </div>
+        <div class="scroll" id="chat-scroll"><div class="msgs" id="msgs"></div></div>
+        <div class="composer" data-composer>
+          <div class="attach-slot"></div>
+          <textarea rows="1" placeholder="Ответить"></textarea>
+          <div class="crow crow-main">
+            <button class="ib" data-open="attach" aria-label="Прикрепить"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button class="chip" data-open="models"><span class="model-name">Sonnet 5.5</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span style="flex:1"></span>
+            <button class="ib mic" data-dict aria-label="Голос"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+            <button class="send" data-send aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+          </div>
+          <div class="crow dict">
+            <button class="ib" data-dict-cancel aria-label="Отмена"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            <div class="wave"></div>
+            <span class="rec">0:07</span>
+            <button class="send" data-dict-done aria-label="Готово"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-v="spend">
+        <div class="top">
+          <button class="ib" data-back aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <div class="grow ttl">Расходы</div>
+        </div>
+        <div class="scroll">
+          <div style="padding:2px 20px 6px"><div class="seg" id="spend-seg"><button>Неделя</button><button class="on">Ноябрь</button><button>Год</button></div></div>
+          <div class="big"><div class="v" id="spend-total">$41,26</div><div class="c" id="spend-cap">За ноябрь · 412 ответов · <b>−18%</b> к октябрю</div></div>
+          <div class="chart"><svg id="spend-chart" viewBox="0 0 360 190" width="100%"></svg></div>
+          <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Opus 5.5</span><span><i class="sw" style="background:var(--s2)"></i>Sonnet 5.5</span><span><i class="sw" style="background:var(--s3)"></i>Fable 5.2</span></div>
+          <div class="sec">По моделям</div>
+          <div class="card" id="spend-models"></div>
+          <div class="sec">Самые дорогие ответы</div>
+          <div class="card">
+            <div class="row" data-go="chat"><span class="t">Разбор логов сервера за неделю</span><span class="m">$6,05</span></div>
+            <div class="row" data-go="chat"><span class="t">Сборка Rust падает на Windows</span><span class="m">$2,14</span></div>
+            <div class="row" data-go="chat"><span class="t">План переезда на Postgres 17</span><span class="m">$1,72</span></div>
+          </div>
+          <div class="empty-pad"></div>
+        </div>
+      </section>
+
+      <section class="view" data-v="settings">
+        <div class="top">
+          <button class="ib" data-back aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <div class="grow ttl">Настройки</div>
+        </div>
+        <div class="scroll">
+          <div class="sec">Сервер</div>
+          <div class="card">
+            <div class="row"><span class="t">Адрес</span><span class="val">tarn.flextg.duckdns.org</span></div>
+            <div class="row"><span class="t">Связь</span><span class="val" style="display:flex;align-items:center;gap:6px"><i class="dot"></i>48 мс</span></div>
+          </div>
+          <div class="sec">Модели</div>
+          <div class="card">
+            <div class="row" data-go="keys"><span class="t">Ключи</span><span class="val">3 из 8</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+            <div class="row" data-open="models"><span class="t">Модель по умолчанию</span><span class="val model-name">Sonnet 5.5</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+            <div class="row" data-go="spend"><span class="t">Расходы</span><span class="val">$41,26 в ноябре</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+          </div>
+          <div class="sec">Чаты</div>
+          <div class="card">
+            <div class="row"><span class="t">Сжимать длинные чаты</span><span class="sw-t on" data-toggle></span></div>
+            <div class="row"><span class="t">Цена у каждого ответа</span><span class="sw-t on" data-toggle></span></div>
+            <div class="row"><span class="t">Подтягивать Claude Code и Codex</span><span class="sw-t on" data-toggle></span></div>
+            <div class="row" data-go="memory"><span class="t">Память</span><span class="val">12 записей</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+          </div>
+          <div class="sec">Внешний вид</div>
+          <div class="card">
+            <div class="row"><div class="seg" id="theme-seg" style="flex:1"><button data-th="system">Система</button><button data-th="light">Светлая</button><button data-th="dark" class="on">Тёмная</button></div></div>
+            <div class="row"><span class="t">Язык диктовки</span><span class="val">Русский</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+          </div>
+          <button class="btn ghost" data-go="login">Выйти</button>
+          <div class="srv" style="margin:4px 0 18px">Tarn 0.1.0</div>
+        </div>
+      </section>
+
+      <section class="view" data-v="memory">
+        <div class="top">
+          <button class="ib" data-back aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <div class="grow ttl">Память</div>
+          <button class="ib" aria-label="Добавить" data-toast="Запись добавлена"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="row"><span class="t">Отвечать по-русски и коротко</span></div>
+            <div class="row"><span class="t">Код без комментариев</span></div>
+            <div class="row"><span class="t">Сервер на Ubuntu 24.04, docker compose</span></div>
+            <div class="row"><span class="t">Основной стек: Rust, SolidJS, Python</span></div>
+            <div class="row"><span class="t">Не предлагать платные сервисы без спроса</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-v="keys">
+        <div class="top">
+          <button class="ib" data-back aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <div class="grow ttl">Ключи</div>
+        </div>
+        <div class="scroll">
+          <div class="card" id="keys-list"></div>
+        </div>
+      </section>
+
+      <div class="scrim" id="scrim"></div>
+
+      <aside class="drawer" id="drawer">
+        <button class="newbtn" data-new><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>Новый чат</button>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="hist-q" placeholder="Найти чат"></div>
+        <div class="scroll" id="hist"></div>
+        <div class="dfoot">
+          <div class="row" data-go="spend"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="t">Расходы</span><span class="m">$41,26</span></div>
+          <div class="row" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="t">Настройки</span></div>
+        </div>
+      </aside>
+
+      <div class="sheet" id="models">
+        <div class="grab"></div>
+        <h3>Модель</h3>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="model-q" placeholder="Найти модель"></div>
+        <div class="scroll" id="model-list"></div>
+      </div>
+
+      <div class="sheet" id="attach">
+        <div class="grab"></div>
+        <h3>Прикрепить</h3>
+        <div class="tiles">
+          <button class="tile" data-attach="Фото"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Фото</button>
+          <button class="tile" data-attach="Снимок"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Камера</button>
+          <button class="tile" data-attach="Файл"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>Файл</button>
+        </div>
+      </div>
+
+      <div class="sheet" id="msgact">
+        <div class="grab"></div>
+        <div class="row" data-toast="Скопировано"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="t">Копировать</span></div>
+        <div class="row" data-retry><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="t">Ответить заново</span></div>
+        <div class="row" data-open="models"><svg viewBox="0 0 24 24"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg><span class="t">Ответить другой моделью</span></div>
+        <div class="row" data-toast="Ссылка скопирована"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4M12 2v13"/></svg><span class="t">Поделиться</span></div>
+        <div class="row" data-toast="Чат продолжен с этого места"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg><span class="t">Продолжить отсюда</span></div>
+      </div>
+
+      <div class="sheet" id="keyedit">
+        <div class="grab"></div>
+        <h3 id="key-title">OpenAI</h3>
+        <div class="field"><label>Ключ</label><input id="key-input" placeholder="sk-…" value=""></div>
+        <button class="btn" data-key-save>Сохранить</button>
+        <button class="btn ghost" data-key-del>Удалить ключ</button>
+      </div>
+
+      <div class="menu" id="menu">
+        <div class="row" data-toast="Чат переименован"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span class="t">Переименовать</span></div>
+        <div class="row" data-compact><svg viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span class="t">Сжать историю</span></div>
+        <div class="row" data-toast="Сохранено в Загрузки"><svg viewBox="0 0 24 24"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg><span class="t">Сохранить в Markdown</span></div>
+        <div class="row danger" data-delete><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="t">Удалить чат</span></div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const app = document.getElementById('app');
+const $ = (s, r = app) => r.querySelector(s);
+const $$ = (s, r = app) => [...r.querySelectorAll(s)];
+const IC = {
+  copy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+  retry: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  branch: '<svg viewBox="0 0 24 24"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>',
+  more: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg>',
+  check: '<svg class="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>'
+};
+const MODELS = [
+  { p: 'Anthropic', on: true, list: [['Opus 5.5', 'Самая умная', '$5 / $25'], ['Sonnet 5.5', 'Быстрая и умная', '$3 / $15'], ['Haiku 5.5', 'Самая быстрая', '$1 / $5'], ['Fable 5.2', 'Длинные задачи', '$15 / $75']] },
+  { p: 'OpenAI', on: true, list: [['GPT-5', 'Рассуждения', '$1,25 / $10'], ['GPT-5 mini', 'Дёшево', '$0,25 / $2']] },
+  { p: 'Google', on: true, list: [['Gemini 2.5 Pro', 'Длинный контекст', '$1,25 / $10'], ['Gemini 2.5 Flash', 'Быстрая', '$0,30 / $2,50']] },
+  { p: 'DeepSeek', on: false, list: [['DeepSeek V3.2', 'Нужен ключ', '$0,28 / $0,42']] }
+];
+const KEYS = [
+  ['Anthropic', 'sk-ant-…4f2a', true], ['OpenAI', 'sk-proj-…91c0', true], ['Google', 'AIza…x7Qe', true],
+  ['OpenRouter', '', false], ['DeepSeek', '', false], ['Mistral', '', false], ['xAI', '', false], ['Groq', '', false]
+];
+const HIST = [
+  ['Сегодня', [['Сборка Rust падает на Windows', 'cc', '9:44', '$0,06'], ['Тексты для лендинга', '', '8:12', '$0,02']]],
+  ['Вчера', [['Рефакторинг очереди заказов', 'cx', '22:10', '$0,41'], ['Письмо клиенту про сроки', '', '18:03', '$0,01'], ['Разбор логов сервера за неделю', '', '11:47', '$6,05']]],
+  ['Неделя', [['План переезда на Postgres 17', '', 'пт', '$1,72'], ['Telegram-бот для заявок', 'cc', 'чт', '$0,88'], ['Перевод договора', '', 'ср', '$0,09'], ['Идеи для подарка', '', 'пн', '$0,01']]]
+];
+let model = 'Sonnet 5.5';
+let stack = [];
+let current = 'login';
+let streamTimer = null;
+let pendingAttach = null;
+let keyEditing = null;
+let themeChoice = 'dark';
+
+const BASE_CHAT = [
+  { r: 'u', h: 'Сборка падает на Windows: <code>link.exe</code> not found. На маке всё собирается.' },
+  { r: 'a', h: '<p>Rust на Windows по умолчанию собирает через MSVC, и ему нужен линкер из Visual Studio Build Tools. На маке линкер системный, поэтому там всё работает.</p><p>Поставь Build Tools с компонентом C++:</p><div class="code"><div class="h"><span>powershell</span><button class="ib" style="width:30px;height:30px" data-toast="Скопировано">' + IC.copy + '</button></div><pre><span class="f">winget</span> install Microsoft.VisualStudio.2022.BuildTools <span class="k">--override</span> <span class="s">"--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"</span></pre></div><p>Потом открой новый терминал и проверь:</p><div class="code"><div class="h"><span>powershell</span><button class="ib" style="width:30px;height:30px" data-toast="Скопировано">' + IC.copy + '</button></div><pre><span class="f">rustup</span> show\n<span class="f">cargo</span> build <span class="k">--release</span></pre></div>', meta: 'Sonnet 5.5 · $0,014 · 2,1k ток.' },
+  { r: 'u', h: 'Поставил, теперь ругается на <code>openssl-sys</code>' },
+  { r: 'a', h: '<p>Это крейт <code>openssl-sys</code> ищет OpenSSL в системе. На Windows проще его не ставить, а включить сборку из исходников:</p><div class="code"><div class="h"><span>Cargo.toml</span><button class="ib" style="width:30px;height:30px" data-toast="Скопировано">' + IC.copy + '</button></div><pre>[<span class="f">dependencies</span>]\nopenssl = { version = <span class="s">"0.10"</span>, features = [<span class="s">"vendored"</span>] }</pre></div><p>Нужен ещё Perl: <code>winget install StrawberryPerl.StrawberryPerl</code>. Сборка станет на минуту дольше, зато без ручной настройки путей.</p>', meta: 'Sonnet 5.5 · $0,019 · 3,4k ток.' }
+];
+let chat = [];
+
+const REPLY = 'Коротко: да, так можно. Включи `vendored` только для Windows, чтобы на маке и Linux брался системный OpenSSL:\n\n[target.\'cfg(windows)\'.dependencies]\nopenssl = { version = "0.10", features = ["vendored"] }\n\nТогда CI на Linux не будет пересобирать OpenSSL каждый раз.';
+
+function show(v, push = true) {
+  closeAll();
+  if (push && current && current !== v) stack.push(current);
+  current = v;
+  $$('.view').forEach(e => e.classList.toggle('on', e.dataset.v === v));
+  $$('#index button[data-jump]', document).forEach(b => b.classList.toggle('on', b.dataset.jump === v));
+}
+function back() { const p = stack.pop() || 'home'; current = null; show(p, false); }
+function open(id) {
+  closeAll(id === 'models' ? 'msgact' : null);
+  $('#scrim').classList.add('on');
+  const el = $('#' + id);
+  el.classList.add('on');
+  if (id === 'drawer') renderHist();
+  if (id === 'models') renderModels();
+}
+function closeAll() {
+  ['drawer', 'models', 'attach', 'msgact', 'keyedit', 'menu'].forEach(i => $('#' + i).classList.remove('on'));
+  $('#scrim').classList.remove('on');
+}
+let toastT;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1600); }
+
+function renderHist() {
+  const q = ($('#hist-q').value || '').toLowerCase();
+  const title = $('#chat-title').textContent;
+  $('#hist').innerHTML = HIST.map(([g, items]) => {
+    const f = items.filter(i => i[0].toLowerCase().includes(q));
+    if (!f.length) return '';
+    return '<div class="label">' + g + '</div>' + f.map(i => '<div class="row' + (current === 'chat' && i[0] === title ? ' cur' : '') + '" data-chat="' + i[0] + '"><span class="t">' + i[0] + '</span>' + (i[1] ? '<span class="badge ' + i[1] + '">' + i[1].toUpperCase() + '</span>' : '') + '<span class="m">' + i[3] + '</span></div>').join('');
+  }).join('') || '<div class="label" style="margin-top:20px">Ничего не нашлось</div>';
+}
+function renderModels() {
+  const q = ($('#model-q').value || '').toLowerCase();
+  $('#model-list').innerHTML = MODELS.map(g => {
+    const f = g.list.filter(m => m[0].toLowerCase().includes(q) || g.p.toLowerCase().includes(q));
+    if (!f.length) return '';
+    return '<div class="grpl"><i class="dot' + (g.on ? '' : ' off') + '"></i>' + g.p + '</div>' + f.map(m => '<div class="row mrow' + (m[0] === model ? ' sel' : '') + '" data-model="' + m[0] + '" data-on="' + g.on + '"><div class="nm"><b>' + m[0] + '</b><small>' + m[1] + '</small></div><div class="pr">' + m[2] + '<br><small>за 1М ток.</small></div>' + IC.check + '</div>').join('');
+  }).join('');
+}
+function renderKeys() {
+  $('#keys-list').innerHTML = KEYS.map(k => '<div class="row" data-key="' + k[0] + '"><i class="dot' + (k[2] ? '' : ' off') + '"></i><span class="t">' + k[0] + '</span><span class="kv">' + (k[1] || 'Добавить') + '</span>' + IC.chev + '</div>').join('') + '<div class="row"><i class="dot"></i><span class="t">Ollama</span><span class="kv">На компьютере</span></div>';
+}
+function metaHtml(m) {
+  return '<div class="meta"><button class="ib" data-toast="Скопировано" aria-label="Копировать">' + IC.copy + '</button><button class="ib" data-retry aria-label="Заново">' + IC.retry + '</button><button class="ib" data-open="models" aria-label="Другой моделью">' + IC.branch + '</button><span class="info">' + m + '</span><span class="sep"></span><button class="ib" data-open="msgact" aria-label="Ещё">' + IC.more + '</button></div>';
+}
+function renderChat() {
+  $('#msgs').innerHTML = chat.map(m => {
+    if (m.r === 'u') return '<div class="u">' + (m.att ? '<div class="attach-chip" style="margin:0 0 6px"><span class="thumb"></span>' + m.att + '</div><br>' : '') + m.h + '</div>';
+    if (m.r === 'n') return '<div class="compact-note">' + m.h + '</div>';
+    return '<div class="a" data-long>' + m.h + (m.meta ? metaHtml(m.meta) : '') + '</div>';
+  }).join('');
+  const s = $('#chat-scroll'); s.scrollTop = s.scrollHeight;
+}
+function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function fmtReply(t) {
+  const parts = t.split('\n\n');
+  return parts.map(p => p.startsWith('[') ? '<div class="code"><div class="h"><span>Cargo.toml</span></div><pre>' + esc(p) + '</pre></div>' : '<p>' + esc(p).replace(/`([^`]+)`/g, '<code>$1</code>') + '</p>').join('');
+}
+function setSending(on) {
+  $$('[data-send]').forEach(b => {
+    b.classList.toggle('stop', on);
+    b.innerHTML = on ? '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+  });
+}
+function stopStream() {
+  if (!streamTimer) return;
+  clearInterval(streamTimer); streamTimer = null; setSending(false);
+  const last = chat[chat.length - 1];
+  last.meta = model + ' · $0,004 · остановлено';
+  renderChat();
+}
+function stream(text, done) {
+  chat.push({ r: 'a', h: '<div class="thinking"><span class="cursor"></span></div>' });
+  renderChat(); setSending(true);
+  let i = 0;
+  const last = chat[chat.length - 1];
+  setTimeout(() => {
+    streamTimer = setInterval(() => {
+      i += 3;
+      last.h = fmtReply(text.slice(0, i)) + '<span class="cursor"></span>';
+      if (i >= text.length) {
+        clearInterval(streamTimer); streamTimer = null;
+        last.h = fmtReply(text);
+        last.meta = model + ' · $0,011 · 1,6k ток.';
+        setSending(false);
+        $('#chat-cost').textContent = '$0,072';
+        done && done();
+      }
+      renderChat();
+    }, 22);
+  }, 500);
+}
+function send(composer) {
+  if (streamTimer) { stopStream(); return; }
+  const ta = $('textarea', composer);
+  const t = ta.value.trim() || 'А можно включить vendored только для Windows?';
+  ta.value = '';
+  const att = pendingAttach; pendingAttach = null; $$('.attach-slot').forEach(s => s.innerHTML = '');
+  if (current !== 'chat') {
+    chat = [];
+    $('#chat-title').textContent = t.length > 34 ? t.slice(0, 34) + '…' : t;
+    $('#chat-cost').textContent = '$0,000';
+    show('chat');
+  }
+  chat.push({ r: 'u', h: esc(t), att });
+  stream(REPLY);
+}
+function startDict(c) {
+  c.classList.add('dicting');
+  const w = $('.wave', c);
+  w.innerHTML = Array.from({ length: 34 }, (_, i) => '<i style="animation-delay:' + ((i * 137) % 900) + 'ms"></i>').join('');
+  const ta = $('textarea', c);
+  const phrase = 'Напиши короткое письмо клиенту, что сдача переносится на пятницу';
+  let n = 0;
+  ta.value = '';
+  c._t = setInterval(() => { n++; ta.value = phrase.split(' ').slice(0, n).join(' '); if (n > 11) clearInterval(c._t); }, 380);
+}
+function stopDict(c, keep) {
+  clearInterval(c._t); c.classList.remove('dicting');
+  if (!keep) $('textarea', c).value = '';
+}
+function setTheme(t) {
+  themeChoice = t;
+  const sys = matchMedia('(prefers-color-scheme: dark)').matches;
+  const page = document.documentElement.dataset.theme;
+  const dark = t === 'dark' || (t === 'system' && (page ? page === 'dark' : sys));
+  app.dataset.appTheme = dark ? 'dark' : 'light';
+  $$('#theme-seg button').forEach(b => b.classList.toggle('on', b.dataset.th === t));
+  drawSpend();
+}
+const SPEND = {
+  'Неделя': { total: '$9,84', cap: 'Пн 24 – Вс 30 · 96 ответов', labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], d: [[1.1, .4, 0], [.9, .6, 0], [1.6, .3, 0], [.5, .5, 0], [1.2, .2, .9], [.3, .2, 0], [.7, .4, 0]] },
+  'Ноябрь': { total: '$41,26', cap: 'За ноябрь · 412 ответов · <b>−18%</b> к октябрю', labels: ['1', '', '', '', '5', '', '', '', '', '10', '', '', '', '', '15', '', '', '', '', '20', '', '', '', '', '25', '', '', '', '', '30'], d: Array.from({ length: 30 }, (_, i) => [((i * 7) % 11) / 8 + .2, ((i * 5) % 7) / 10 + .1, i === 22 ? 6.05 : (i % 9 === 0 ? .8 : 0)]) },
+  'Год': { total: '$388,40', cap: '2026 · 4 120 ответов', labels: ['Я', 'Ф', 'М', 'А', 'М', 'И', 'И', 'А', 'С', 'О', 'Н'], d: [[18, 9, 0], [22, 10, 0], [25, 12, 2], [20, 14, 4], [28, 11, 6], [24, 13, 3], [19, 12, 1], [26, 10, 5], [30, 15, 7], [31, 12, 7.3], [22, 11, 8.3]] }
+};
+let spendKey = 'Ноябрь';
+function drawSpend() {
+  const s = SPEND[spendKey];
+  $('#spend-total').textContent = s.total;
+  $('#spend-cap').innerHTML = s.cap;
+  const W = 360, H = 190, L = 34, B = 22, T = 8;
+  const max = Math.max(...s.d.map(x => x[0] + x[1] + x[2]));
+  const step = max > 40 ? 20 : max > 8 ? 4 : max > 4 ? 2 : 1;
+  const top = Math.ceil(max / step) * step;
+  const y = v => T + (H - T - B) * (1 - v / top);
+  const n = s.d.length, bw = (W - L - 4) / n, gap = Math.max(2, bw * .28);
+  let out = '';
+  for (let v = 0; v <= top; v += step) out += '<line x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="10.5" fill="var(--faint)" stroke="none">$' + v + '</text>';
+  s.d.forEach((x, i) => {
+    let acc = 0; const cx = L + 2 + i * bw + gap / 2, w = bw - gap;
+    ['--s1', '--s2', '--s3'].forEach((c, k) => {
+      if (!x[k]) return;
+      out += '<rect x="' + cx + '" y="' + y(acc + x[k]) + '" width="' + w + '" height="' + Math.max(0, y(acc) - y(acc + x[k]) - .8) + '" rx="' + Math.min(3, w / 3) + '" fill="var(' + c + ')" stroke="none"/>';
+      acc += x[k];
+    });
+    if (s.labels[i]) out += '<text x="' + (cx + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10.5" fill="var(--faint)" stroke="none">' + s.labels[i] + '</text>';
+  });
+  $('#spend-chart').innerHTML = out;
+  const sums = [0, 1, 2].map(k => s.d.reduce((a, x) => a + x[k], 0));
+  const tot = sums.reduce((a, b) => a + b, 0);
+  const names = ['Opus 5.5', 'Sonnet 5.5', 'Fable 5.2'], cols = ['--s1', '--s2', '--s3'];
+  $('#spend-models').innerHTML = names.map((nm, k) => '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span>' + nm + '</span><span class="m">$' + sums[k].toFixed(2).replace('.', ',') + '</span></div><div class="bar"><i style="width:' + (sums[k] / tot * 100).toFixed(1) + '%;background:var(' + cols[k] + ')"></i></div></div>').join('');
+}
+
+app.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-open],[data-back],[data-send],[data-dict],[data-dict-cancel],[data-dict-done],[data-toast],[data-model],[data-chat],[data-new],[data-attach],[data-retry],[data-key],[data-key-save],[data-key-del],[data-toggle],[data-th],[data-compact],[data-delete],#scrim,#spend-seg button');
+  if (!t) return;
+  const d = t.dataset;
+  if (t.id === 'scrim') return closeAll();
+  if (t.closest('#spend-seg')) { $$('#spend-seg button').forEach(b => b.classList.toggle('on', b === t)); spendKey = t.textContent; drawSpend(); return; }
+  if (d.go) { if (d.go === 'login') stack = []; return show(d.go); }
+  if (d.open) return open(d.open);
+  if ('back' in d) return back();
+  if ('send' in d) return send(t.closest('[data-composer]'));
+  if ('dict' in d) return startDict(t.closest('[data-composer]'));
+  if ('dictCancel' in d) return stopDict(t.closest('[data-composer]'), false);
+  if ('dictDone' in d) return stopDict(t.closest('[data-composer]'), true);
+  if (d.model) {
+    if (d.on === 'false') { closeAll(); keyEditing = 'DeepSeek'; openKey('DeepSeek'); return; }
+    const was = $('#msgact').dataset.regen === '1';
+    model = d.model; $$('.model-name').forEach(e => e.textContent = model); closeAll();
+    if (current === 'chat' && e.target.closest('#models') && was) { $('#msgact').dataset.regen = ''; regen(); }
+    return;
+  }
+  if (d.chat) { closeAll(); chat = BASE_CHAT.map(x => ({ ...x })); $('#chat-title').textContent = d.chat; $('#chat-cost').textContent = '$0,061'; show('chat'); renderChat(); return; }
+  if ('new' in d) { closeAll(); stack = []; current = null; show('home', false); return; }
+  if (d.attach) { pendingAttach = d.attach === 'Файл' ? 'отчёт-ноябрь.pdf' : 'IMG_2041.jpg'; $$('.attach-slot').forEach(s => s.innerHTML = '<div class="attach-chip"><span class="thumb"></span>' + pendingAttach + '</div>'); closeAll(); return; }
+  if ('retry' in d) { closeAll(); regen(); return; }
+  if (d.key) { openKey(d.key); return; }
+  if ('keySave' in d) { const k = KEYS.find(x => x[0] === keyEditing); const v = $('#key-input').value.trim() || 'sk-…demo'; k[1] = v.slice(0, 6) + '…' + v.slice(-4); k[2] = true; const g = MODELS.find(x => x.p === keyEditing); if (g) g.on = true; renderKeys(); closeAll(); toast('Ключ проверен и сохранён'); return; }
+  if ('keyDel' in d) { const k = KEYS.find(x => x[0] === keyEditing); k[1] = ''; k[2] = false; renderKeys(); closeAll(); toast('Ключ удалён'); return; }
+  if ('toggle' in d) { t.classList.toggle('on'); return; }
+  if (d.th) return setTheme(d.th);
+  if ('compact' in d) { closeAll(); chat.splice(0, Math.max(0, chat.length - 2), { r: 'n', h: 'Начало чата сжато · −14k ток.' }); renderChat(); return; }
+  if ('delete' in d) { closeAll(); toast('Чат удалён'); stack = []; current = null; show('home', false); return; }
+  if (d.toast) { closeAll(); toast(d.toast); return; }
+});
+$('#msgs').addEventListener('click', e => { if (e.target.closest('.meta [data-open="models"]')) $('#msgact').dataset.regen = '1'; });
+$('#msgact').addEventListener('click', e => { if (e.target.closest('[data-open="models"]')) $('#msgact').dataset.regen = '1'; });
+function regen() {
+  if (current !== 'chat' || !chat.length) return;
+  while (chat.length && chat[chat.length - 1].r !== 'u') chat.pop();
+  stream(REPLY);
+}
+function openKey(name) {
+  keyEditing = name;
+  const k = KEYS.find(x => x[0] === name);
+  $('#key-title').textContent = name;
+  $('#key-input').value = '';
+  $('#key-input').placeholder = k && k[1] ? k[1] : 'Вставь ключ';
+  $('[data-key-del]').style.display = k && k[2] ? '' : 'none';
+  open('keyedit');
+}
+$('#hist-q').addEventListener('input', renderHist);
+$('#model-q').addEventListener('input', renderModels);
+$$('textarea').forEach(ta => {
+  ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(ta.closest('[data-composer]')); } });
+});
+let pressT;
+$('#msgs').addEventListener('pointerdown', e => { if (e.target.closest('[data-long]') && !e.target.closest('button')) pressT = setTimeout(() => open('msgact'), 450); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('#msgs').addEventListener(ev, () => clearTimeout(pressT)));
+
+const SCREENS = [
+  ['Вход', [['login', 'Код доступа']]],
+  ['Чаты', [['home', 'Главная'], ['chat', 'Чат'], ['@stream', 'Ответ пишется'], ['@dict', 'Голосовой ввод'], ['@attach', 'Прикрепить файл'], ['@drawer', 'История'], ['@models', 'Выбор модели'], ['@msgact', 'Действия с ответом'], ['@menu', 'Меню чата']]],
+  ['Остальное', [['spend', 'Расходы'], ['settings', 'Настройки'], ['keys', 'Ключи'], ['@keyedit', 'Добавить ключ'], ['memory', 'Память']]]
+];
+const idx = document.getElementById('index');
+SCREENS.forEach(([g, items]) => {
+  idx.insertAdjacentHTML('beforeend', '<div class="grp">' + g + '</div>');
+  items.forEach(([k, n]) => idx.insertAdjacentHTML('beforeend', '<button data-jump="' + k + '">' + n + '</button>'));
+});
+idx.insertAdjacentHTML('beforeend', '<div class="grp">Тема</div><div class="seg" id="idx-theme" style="margin:0 6px"><button data-it="light">Светлая</button><button data-it="dark" class="on">Тёмная</button></div>');
+idx.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.it) { $$('#idx-theme button', document).forEach(x => x.classList.toggle('on', x === b)); setTheme(b.dataset.it); return; }
+  jump(b.dataset.jump);
+  $$('#index button[data-jump]', document).forEach(x => x.classList.toggle('on', x === b));
+});
+function loadChat() { stopStream(); chat = BASE_CHAT.map(x => ({ ...x })); $('#chat-title').textContent = 'Сборка Rust падает на Windows'; $('#chat-cost').textContent = '$0,061'; stack = ['home']; current = null; show('chat', false); renderChat(); }
+function jump(k) {
+  $$('[data-composer]').forEach(c => stopDict(c, false));
+  if (k === 'keyedit' || k === '@keyedit') { stack = ['home', 'settings']; current = null; show('keys', false); openKey('DeepSeek'); return; }
+  if (k === '@stream') { loadChat(); chat.push({ r: 'u', h: 'А можно включить vendored только для Windows?' }); stream(REPLY); return; }
+  if (k === '@dict') { stack = []; current = null; show('home', false); startDict($('.view[data-v="home"] [data-composer]')); return; }
+  if (k === '@attach') { stack = []; current = null; show('home', false); open('attach'); return; }
+  if (k === '@drawer') { loadChat(); open('drawer'); return; }
+  if (k === '@models') { stack = []; current = null; show('home', false); open('models'); return; }
+  if (k === '@msgact' || k === '@menu') { loadChat(); open(k.slice(1)); return; }
+  if (k === 'chat') { loadChat(); return; }
+  stack = k === 'home' || k === 'login' ? [] : ['home'];
+  if (k === 'keys' || k === 'memory') stack = ['home', 'settings'];
+  current = null; show(k, false);
+}
+window.jump = jump;
+window.setTheme = setTheme;
+renderKeys();
+setTheme('dark');
+show('login', false);
+</script>
